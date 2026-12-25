@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>School Fee</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d23;--mu:#667085;--bd:#e3e6eb;--ac:#1d6fd8;--ok:#1f9d55;--okbg:#e6f6ec;--no:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mu:#9aa4b2;--bd:#2d333d;--ac:#5aa2f5;--ok:#4cc885;--okbg:#17301f;--no:#ef7b6f}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans Khmer","Noto Sans SC",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);min-width:0}
+input,select{flex:1 1 120px}button{cursor:pointer}
+.p{background:var(--ac);color:#fff;border-color:var(--ac);width:100%;margin-top:10px}
+.l button{padding:6px 10px}.l button.on{background:var(--ac);color:#fff}
+h1{font-size:20px;margin:0}.mu{color:var(--mu);font-size:14px}.no{color:var(--no)}
+.st{width:100%;text-align:left;margin-top:8px}
+#qr{display:block;margin:10px auto;width:min(320px,100%);background:#fff;border-radius:8px}
+.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok);text-align:center}
+.ok b{font-size:22px;display:block}
+td{padding:3px 0}.big{font-size:22px;font-weight:700;text-align:center}
+</style></head><body><main>
+<div class="row l" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h1 id="t"></h1><div class="row" id="lang"></div></div>
+<div class="card" id="s1"><div class="row"><input id="nm"><button id="go"></button></div><div id="res"></div><div id="e1" class="no mu"></div></div>
+<div class="card" id="s2" hidden>
+ <b id="sn"></b><div class="mu" id="si"></div>
+ <div class="row" style="margin-top:10px"><input id="ai" type="number" min="0" step="any"><select id="mo"></select><input id="fr" type="month"></div>
+ <div class="mu" id="fh"></div><div class="big" id="am"></div>
+ <button class="p" id="mk"></button><div id="e2" class="no mu"></div></div>
+<div class="card" id="s3" hidden>
+ <div class="big" id="am3"></div><div class="mu" style="text-align:center" id="in3"></div>
+ <img id="qr" alt="KHQR"><div class="mu" style="text-align:center" id="ex"></div>
+ <div class="mu" style="text-align:center" id="wt"></div>
+ <button class="p" id="ck"></button><div id="e3" class="no mu"></div></div>
+<div class="card ok" id="s4" hidden><b id="ok"></b><table style="margin:10px auto;text-align:left" id="tb"></table></div>
+</main>
+<script>
+const L={
+en:{t:"School Fee Payment",ph:"Student name (at least 3 letters)",go:"Find",nf:"Student not found. Check the spelling.",cls:"Class",fee:"Monthly fee",mo:"months",from:"Start month (optional)",fh:"Leave empty to pay the next unpaid month.",paidUp:"Paid up to",mk:"Show QR to pay",scan:"Scan with any Bakong / bank app",ex:"QR valid until",wt:"Waiting for payment… this page updates by itself.",ck:"I have paid – check now",ok:"Paid successfully",name:"Student",amt:"Amount",m:"Months",d:"Date paid",nx:"Next payment due",dup:"This month is already paid: ",busy:"Too many tries. Please wait and try again.",err:"Something went wrong. Please try again.",expired:"This QR has expired. If you already paid, tell the school.",lim:"Automatic check is paused today. Your school will confirm your payment.",new:"New payment",none:"none",pa:"Amount to pay",amt2:"Please type the amount to pay."},
+km:{t:"ការបង់ថ្លៃសិក្សា",ph:"ឈ្មោះសិស្ស (យ៉ាងតិច ៣ អក្សរ)",go:"ស្វែងរក",nf:"រកមិនឃើញសិស្ស។ សូមពិនិត្យអក្ខរាវិរុទ្ធ។",cls:"ថ្នាក់",fee:"ថ្លៃប្រចាំខែ",mo:"ខែ",from:"ខែចាប់ផ្តើម (ស្រេចចិត្ត)",fh:"ទុកទំនេរ ដើម្បីបង់ខែបន្ទាប់ដែលមិនទាន់បង់។",paidUp:"បានបង់ដល់",mk:"បង្ហាញ QR ដើម្បីបង់",scan:"ស្កេនដោយកម្មវិធី Bakong / ធនាគារណាមួយ",ex:"QR មានសុពលភាពដល់",wt:"កំពុងរង់ចាំការបង់ប្រាក់… ទំព័រនេះនឹងអាប់ដេតដោយខ្លួនឯង។",ck:"ខ្ញុំបានបង់ហើយ – ពិនិត្យឥឡូវ",ok:"បង់ប្រាក់ជោគជ័យ",name:"សិស្ស",amt:"ទឹកប្រាក់",m:"ខែ",d:"ថ្ងៃបង់ប្រាក់",nx:"ត្រូវបង់ជាបន្ទាប់",dup:"ខែនេះបានបង់រួចហើយ៖ ",busy:"ព្យាយាមច្រើនពេក។ សូមរង់ចាំ។",err:"មានបញ្ហា។ សូមព្យាយាមម្តងទៀត។",expired:"QR ផុតកំណត់។ បើបានបង់ហើយ សូមប្រាប់សាលា។",lim:"ការត្រួតពិនិត្យស្វ័យប្រវត្តិផ្អាកថ្ងៃនេះ។ សាលានឹងបញ្ជាក់ការបង់ប្រាក់។",new:"ការបង់ថ្មី",none:"គ្មាន",pa:"ទឹកប្រាក់ត្រូវបង់",amt2:"សូមវាយបញ្ចូលទឹកប្រាក់ដែលត្រូវបង់។"},
+zh:{t:"学费缴纳",ph:"学生姓名(至少3个字)",go:"查找",nf:"未找到学生,请检查拼写。",cls:"班级",fee:"每月学费",mo:"个月",from:"起始月份(可选)",fh:"留空则缴下一个未缴月份。",paidUp:"已缴至",mk:"显示付款二维码",scan:"用任意 Bakong / 银行 App 扫码",ex:"二维码有效至",wt:"等待付款…本页会自动更新。",ck:"我已付款 – 立即检查",ok:"缴费成功",name:"学生",amt:"金额",m:"月数",d:"缴费日期",nx:"下次缴费日",dup:"该月已缴费:",busy:"尝试次数过多,请稍后再试。",err:"出错了,请重试。",expired:"二维码已过期。如已付款,请告知学校。",lim:"今日自动检查已暂停,学校将确认您的付款。",new:"新的缴费",none:"无",pa:"付款金额",amt2:"请输入付款金额。"}};
+let lg="en";try{lg=localStorage.getItem("lg")||"en"}catch(e){}
+const $=i=>document.getElementById(i),T=k=>L[lg][k],loc={en:"en-GB",km:"km-KH",zh:"zh-CN"};
+let stu=null,pid=null,timer=null,pay=null,found=[];
+const cur=c=>c==="KHR"?"៛":"$",money=(a,c)=>c==="KHR"?"៛"+Math.round(a).toLocaleString():"$"+(+a).toFixed(2);
+const dstr=iso=>iso?new Date(iso+"T00:00:00").toLocaleDateString(loc[lg],{day:"numeric",month:"short",year:"numeric"}):T("none");
+const mstr=m=>new Date(m+"-01T00:00:00").toLocaleDateString(loc[lg],{month:"short",year:"numeric"});
+const tx=(el,s)=>{el.textContent=s};
+function text(){document.documentElement.lang=lg;tx($("t"),T("t"));$("nm").placeholder=T("ph");tx($("go"),T("go"));tx($("fh"),T("fh"));tx($("mk"),T("mk"));tx($("ck"),T("ck"));tx($("wt"),T("wt"));
+ $("ai").placeholder=T("pa");const mv=$("mo").value||1;$("mo").innerHTML="";for(let i=1;i<=12;i++){const o=document.createElement("option");o.value=i;o.textContent=i+" "+T("mo");$("mo").appendChild(o)}$("mo").value=mv;
+ $("lang").innerHTML="";[["en","EN"],["km","ខ្មែរ"],["zh","中文"]].forEach(([c,n])=>{const b=document.createElement("button");b.textContent=n;if(c===lg)b.className="on";b.onclick=()=>{lg=c;try{localStorage.setItem("lg",c)}catch(e){};text();draw()};$("lang").appendChild(b)})}
+function draw(){ // redraw language-dependent bits
+ const r=$("res");r.innerHTML="";found.forEach(s=>{const b=document.createElement("button");b.className="st";b.textContent=s.name+" · "+T("cls")+" "+(s.cls||"-");b.onclick=()=>pick(s);r.appendChild(b)});
+ if(stu){tx($("sn"),stu.name);tx($("si"),T("cls")+": "+(stu.cls||"-")+" · "+T("fee")+": "+money(stu.fee,stu.cur)+" · "+T("paidUp")+": "+(stu.due?dstr(stu.due).replace(/^\d+ /,""):T("none")));amt()}
+ if(pay){tx($("am3"),money(pay.amount,pay.cur));tx($("in3"),stu.name+" · "+mstr(pay.from)+(pay.months>1?" +"+pay.months+" "+T("mo"):""));tx($("ex"),T("ex")+" "+new Date(pay.expiresAt).toLocaleTimeString(loc[lg],{hour:"2-digit",minute:"2-digit"}))}}
+function amt(){const a=+$("ai").value;tx($("am"),a?money(a,stu.cur):"")}
+$("ai").oninput=amt;
+$("go").onclick=$("nm").onkeydown=async e=>{if(e.type==="keydown"&&e.key!=="Enter")return;tx($("e1"),"");const n=$("nm").value.trim();if(n.length<3)return;
+ try{found=await (await fetch("/api/find?name="+encodeURIComponent(n))).json();if(!found.length)tx($("e1"),T("nf"));draw()}catch(x){tx($("e1"),T("err"))}};
+function pick(s){stu=s;found=[];$("res").innerHTML="";$("s2").hidden=false;draw()}
+$("mk").onclick=async()=>{tx($("e2"),"");$("mk").disabled=true;
+ try{const r=await fetch("/api/pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sid:stu.id,amount:$("ai").value,months:+$("mo").value,from:$("fr").value||undefined})});const j=await r.json();
+  if(!r.ok){tx($("e2"),j.error==="dup"?T("dup")+mstr(j.month):j.error==="amount"?T("amt2"):j.error==="busy"?T("busy"):T("err"));return}
+  pay=j;pid=j.id;$("qr").src=j.img;$("s1").hidden=$("s2").hidden=true;$("s3").hidden=false;draw();poll()}catch(x){tx($("e2"),T("err"))}finally{$("mk").disabled=false}};
+async function status(now){try{const r=await fetch("/api/pay/"+pid+(now?"?now=1":""));if(!r.ok)return;const j=await r.json();
+ if(j.status==="paid")return done(j);if(j.status==="expired"){clearInterval(timer);tx($("e3"),T("expired"));tx($("wt"),"")}else if(j.limit)tx($("e3"),T("lim"))}catch(x){}}
+function poll(){clearInterval(timer);timer=setInterval(()=>status(false),4000)}
+$("ck").onclick=()=>status(true);
+function done(j){clearInterval(timer);$("s3").hidden=true;$("s4").hidden=false;tx($("ok"),"✓ "+T("ok"));
+ const rows=[[T("name"),j.name],[T("amt"),money(j.amount,j.cur)],[T("m"),mstr(j.from)+(j.months>1?" → "+mstr(addM(j.from,j.months-1)):"")],[T("d"),dstr(j.date)],[T("nx"),dstr(j.next)]];
+ $("tb").innerHTML="";rows.forEach(([a,b])=>{const tr=document.createElement("tr"),x=document.createElement("td"),y=document.createElement("td");x.textContent=a+": ";x.className="mu";y.textContent=b;y.style.fontWeight="600";tr.append(x,y);$("tb").appendChild(tr)});}
+function addM(m,n){const [y,mm]=m.split("-").map(Number),i=y*12+mm-1+n;return Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0")}
+text();
+</script></body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Admin – School Fee</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1a1d23;--mu:#667085;--bd:#e3e6eb;--ac:#1d6fd8;--ok:#1f9d55;--okbg:#e6f6ec;--no:#c0392b;--nobg:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2128;--tx:#eceff4;--mu:#9aa4b2;--bd:#2d333d;--ac:#5aa2f5;--ok:#4cc885;--okbg:#17301f;--no:#ef7b6f;--nobg:#3a1d1a}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Khmer","Noto Sans SC",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
+input,select,button,a.b{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);min-width:0;text-decoration:none}
+input,select{flex:1 1 130px}button,a.b{cursor:pointer}.p{background:var(--ac);color:#fff;border-color:var(--ac)}.on{background:var(--ac);color:#fff}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{border:1px solid var(--bd);padding:5px 6px;text-align:center;font-size:13px}
+th{background:var(--bg)}td.n{text-align:left;white-space:nowrap}.ok{background:var(--okbg);color:var(--ok);font-weight:600}.no{background:var(--nobg);color:var(--no)}
+.warn{background:#fff3e0;color:#b36b00;font-weight:600}@media(prefers-color-scheme:dark){.warn{background:#3a2d12;color:#f0b44c}}.mu{color:var(--mu);font-size:13px}.del{border:0;background:none;color:var(--no);padding:2px 6px}.msg{padding:10px;border-radius:8px;background:var(--nobg);color:var(--no);margin-bottom:12px}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 id="t"></h1><div class="row" id="lang"></div></div>
+<div id="msg" class="msg" hidden></div><div class="mu" id="usage" style="margin-bottom:10px"></div>
+<div class="card"><h2 id="h1"></h2><div class="row"><input id="sn"><input id="sc"><input id="sf" type="number" min="0" step="any"><input id="sd" type="number" min="1" max="28"><button class="p" id="addS"></button></div></div>
+<div class="card"><h2 id="h2"></h2><div class="row"><select id="ps"></select><input id="pd" type="date"><input id="pm" type="month"><input id="pn" type="number" min="1" max="12" value="1"><input id="pa" type="number" min="0" step="any"><button class="p" id="addP"></button></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><h2 id="h3" style="margin:0"></h2><div class="row"><button id="yp">◀</button><b id="yr"></b><button id="yn">▶</button><a class="b" id="csv" href="/api/admin/csv"></a></div></div><div class="w" style="margin-top:10px"><table id="grid"></table></div></div>
+<div class="card"><h2 id="h4"></h2><div class="w"><table id="hist"></table></div></div>
+</main><script>
+const L={
+en:{t:"Admin – School Fees",h1:"Add student",name:"Student name",cls:"Class",fee:"Monthly fee",due:"Due day (1-28)",add:"Add",h2:"Add cash / manual payment",pd:"Date paid",pm:"First month",pn:"Months",pa:"Amount",save:"Save",h3:"Who has paid",h4:"Payment history",stu:"Student",next:"Next due",date:"Date",months:"Months",amt:"Amount",covers:"Covers",how:"How",none:"No data yet",csv:"Download CSV",ask:"Tap again to delete",pick:"Choose student",dup:"Already paid: ",tok:"Bakong token is invalid or expired. Renew it at api-bakong.nbc.gov.kh and update .env.",use:"Bakong checks today",unpaid:"waiting QR",m:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]},
+km:{t:"អ្នកគ្រប់គ្រង – ថ្លៃសិក្សា",h1:"បន្ថែមសិស្ស",name:"ឈ្មោះសិស្ស",cls:"ថ្នាក់",fee:"ថ្លៃប្រចាំខែ",due:"ថ្ងៃកំណត់ (1-28)",add:"បន្ថែម",h2:"បន្ថែមការបង់ប្រាក់សាច់ប្រាក់",pd:"ថ្ងៃបង់ប្រាក់",pm:"ខែដំបូង",pn:"ចំនួនខែ",pa:"ទឹកប្រាក់",save:"រក្សាទុក",h3:"អ្នកដែលបានបង់",h4:"ប្រវត្តិការបង់ប្រាក់",stu:"សិស្ស",next:"ត្រូវបង់បន្ទាប់",date:"ថ្ងៃទី",months:"ខែ",amt:"ទឹកប្រាក់",covers:"គ្របដណ្តប់",how:"វិធី",none:"មិនទាន់មានទិន្នន័យ",csv:"ទាញយក CSV",ask:"ចុចម្តងទៀតដើម្បីលុប",pick:"ជ្រើសរើសសិស្ស",dup:"បានបង់រួច៖ ",tok:"Token Bakong មិនត្រឹមត្រូវ ឬផុតកំណត់។ សូមបន្តនៅ api-bakong.nbc.gov.kh ហើយកែ .env។",use:"ការត្រួតពិនិត្យ Bakong ថ្ងៃនេះ",unpaid:"QR កំពុងរង់ចាំ",m:["មក","កុ","មី","មេ","ឧ","មិ","កក","សី","កញ","តុ","វិ","ធ្នូ"]},
+zh:{t:"管理 – 学费",h1:"添加学生",name:"学生姓名",cls:"班级",fee:"每月学费",due:"缴费日 (1-28)",add:"添加",h2:"添加现金/手动缴费",pd:"缴费日期",pm:"起始月份",pn:"月数",pa:"金额",save:"保存",h3:"缴费情况",h4:"缴费记录",stu:"学生",next:"下次缴费",date:"日期",months:"月数",amt:"金额",covers:"涵盖",how:"方式",none:"暂无数据",csv:"下载 CSV",ask:"再点一次删除",pick:"选择学生",dup:"已缴费:",tok:"Bakong 令牌无效或已过期。请到 api-bakong.nbc.gov.kh 续期并更新 .env。",use:"今日 Bakong 查询次数",unpaid:"等待中的二维码",m:["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"]}};
+let lg="en";try{lg=localStorage.getItem("lg")||"en"}catch(e){}
+let S=[],P=[],X={},Y=new Date().getFullYear(),armed="";
+const $=i=>document.getElementById(i),T=k=>L[lg][k];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mk=(y,m)=>y*12+m,idx=s=>{const[a,b]=s.split("-").map(Number);return mk(a,b-1)},lbl=i=>T("m")[i%12]+" "+Math.floor(i/12);
+const fmt=n=>X.cur==="KHR"?"៛"+Math.round(n).toLocaleString():"$"+(Math.round(n*100)/100);
+function cov(sid){const o={};P.filter(p=>p.sid===sid).forEach(p=>{const b=idx(p.from);for(let i=0;i<p.months;i++)o[b+i]={d:p.date,a:p.amount/p.months}});return o}
+function nd(s){const k=Object.keys(cov(s.id)).map(Number);return k.length?(s.due||1)+" "+lbl(Math.max(...k)+1):"-"}
+function setText(){document.documentElement.lang=lg;
+ [["t","t"],["h1","h1"],["h2","h2"],["h3","h3"],["h4","h4"],["addS","add"],["addP","save"],["csv","csv"]].forEach(([a,b])=>$(a).textContent=T(b));
+ $("sn").placeholder=T("name");$("sc").placeholder=T("cls");$("sf").placeholder=T("fee");$("sd").placeholder=T("due");$("pn").placeholder=T("pn");$("pa").placeholder=T("pa");$("pd").title=T("pd");$("pm").title=T("pm");
+ $("lang").innerHTML="";[["en","EN"],["km","ខ្មែរ"],["zh","中文"]].forEach(([c,n])=>{const b=document.createElement("button");b.textContent=n;if(c===lg)b.className="on";b.onclick=()=>{lg=c;try{localStorage.setItem("lg",c)}catch(e){};setText();render()};$("lang").appendChild(b)})}
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw j;return j}
+async function load(){try{const d=await api("GET","/api/admin/data");S=d.students.sort((a,b)=>a.name.localeCompare(b.name));P=d.payments;X=d;render()}catch(e){}}
+function render(){$("yr").textContent=Y;
+ $("msg").hidden=!X.tokenError;$("msg").textContent=T("tok");
+ $("usage").textContent=T("use")+": "+(X.used||0)+" / "+(X.cap||0)+" · "+T("unpaid")+": "+(X.pending||0);
+ const cur=$("ps").value;$("ps").innerHTML="<option value=''>"+esc(T("pick"))+"</option>"+S.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.cls)})</option>`).join("");$("ps").value=cur;
+ const e=`<tr><td class="mu">${esc(T("none"))}</td></tr>`;if(!S.length){$("grid").innerHTML=e;$("hist").innerHTML=e;return}
+ let h=`<tr><th>${esc(T("stu"))}</th>`+T("m").map(x=>`<th>${esc(x)}</th>`).join("")+`<th>${esc(T("next"))}</th><th></th></tr>`;
+ S.forEach(s=>{const c=cov(s.id);h+=`<tr><td class="n"><b>${esc(s.name)}</b><br><span class="mu">${esc(s.cls)} · ${fmt(s.fee)}</span></td>`;
+  for(let m=0;m<12;m++){const d=c[mk(Y,m)];h+=d?`<td class="${d.a<s.fee-1e-9?"warn":"ok"}">✓<br><span style="font-weight:400;font-size:11px">${esc(d.d.slice(5))}<br>${fmt(d.a)}</span></td>`:`<td class="no">–</td>`}
+  h+=`<td>${esc(nd(s))}</td><td><button class="del" data-d="${esc(s.id)}">${armed===s.id?esc(T("ask")):"✕"}</button></td></tr>`});
+ $("grid").innerHTML=h;
+ let t=`<tr><th>${esc(T("date"))}</th><th>${esc(T("stu"))}</th><th>${esc(T("months"))}</th><th>${esc(T("covers"))}</th><th>${esc(T("amt"))}</th><th>${esc(T("how"))}</th><th></th></tr>`;
+ [...P].sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{const s=S.find(x=>x.id===p.sid),b=idx(p.from);t+=`<tr><td>${esc(p.date)}</td><td class="n">${esc(s?s.name:"?")}</td><td>${p.months}</td><td>${esc(lbl(b))}${p.months>1?" → "+esc(lbl(b+p.months-1)):""}</td><td>${fmt(p.amount)}</td><td>${esc(p.method)}</td><td><button class="del" data-p="${esc(p.id)}">✕</button></td></tr>`});
+ $("hist").innerHTML=P.length?t:e;
+ document.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const id=b.dataset.d;if(armed!==id){armed=id;render();return}armed="";await api("DELETE","/api/admin/students/"+id);load()});
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{await api("DELETE","/api/admin/payments/"+b.dataset.p);load()})}
+function calc(){const s=S.find(x=>x.id===$("ps").value);if(s)$("pa").value=s.fee*(+$("pn").value||1)}
+$("ps").onchange=calc;$("pn").oninput=calc;$("yp").onclick=()=>{Y--;render()};$("yn").onclick=()=>{Y++;render()};
+$("addS").onclick=async()=>{const n=$("sn").value.trim();if(!n)return;await api("POST","/api/admin/students",{name:n,cls:$("sc").value,fee:$("sf").value,due:$("sd").value});["sn","sc","sf","sd"].forEach(i=>$(i).value="");load()};
+$("addP").onclick=async()=>{const sid=$("ps").value,d=$("pd").value,f=$("pm").value;if(!sid||!d||!f)return;
+ try{await api("POST","/api/admin/payments",{sid,date:d,from:f,months:$("pn").value,amount:$("pa").value});$("pd").value="";load()}catch(e){if(e.error==="dup"){$("msg").hidden=false;$("msg").textContent=T("dup")+e.month}}};
+setText();load();setInterval(load,20000);
+</script></body></html>
